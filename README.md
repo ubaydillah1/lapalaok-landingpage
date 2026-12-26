@@ -1,37 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Portal & Landing Page Desa Lapa Laok
 
-## Getting Started
+Website resmi informasi wilayah, potensi wisata **Pantai Totaleh**, direktori **UMKM**, peta interaktif, dan publikasi kabar **Desa Lapa Laok**, Kecamatan Dungkek, Kabupaten Sumenep, Jawa Timur.
 
-First, run the development server:
+Dibangun dengan **Next.js App Router**, **TypeScript**, dan **Tailwind CSS v4**, siap terhubung ke **Supabase** (Postgres + Auth + RLS) serta deploy di **Vercel**.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Fitur Utama
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Beranda Editorial (`/`):** Hero pesisir dengan parallax halus, ringkasan 4 dusun interaktif (*Bujaan, Todingding, Buraja, Buddi*), sorotan potensi desa, katalog UMKM, pratinjau peta, artikel terbaru, dan direktori email berkepentingan.
+- **Profil Desa (`/profil`):** Data geografis, batas wilayah (Laut Jawa, Selat Madura, Desa Lapa Daya, Desa Dungkek), demografi estimasi, jam layanan Balai Desa, dan pembagian 4 dusun.
+- **Potensi Desa (`/potensi`):** Wisata bahari Pantai Totaleh (panorama Pulau Sapudi, Poteran, dan Gili Iyang), sentra kelapa & siwalan, cabai jamu, perikanan ikan teri, serta warisan kuliner *Jalabiya* & *Lopes Palotan*, lengkap dengan galeri lightbox.
+- **Direktori UMKM (`/umkm` & `/umkm/[slug]`):** Pencarian dan filter kategori (*Kuliner, Olahan Laut, Hasil Bumi, Kerajinan*), rincian produk, kisaran harga, dan tautan pemesanan langsung ke WhatsApp.
+- **Peta Interaktif (`/peta`):** Peta vektor **MapLibre GL** berpusat di koordinat `6°58'24"S 114°06'30"E` dengan pin lokasi, `flyTo` animasi, dan tombol rute Google Maps.
+- **Blog & Kabar Desa (`/blog` & `/blog/[slug]`):** Pencarian, filter kategori, reading progress bar, serta renderer Markdown yang aman.
+- **Studio Admin Blog (`/admin/login`, `/admin`, `/admin/blog/baru`, `/admin/blog/[id]/edit`):** Login admin, kelola status artikel (*Terbit / Draf*), editor Markdown dengan pratinjau langsung, dan dialog konfirmasi hapus.
+- **Kontak & Email Berkepentingan (`/kontak`):** Direktori email per unit tugas dengan tombol salin sekali klik dan formulir pesan tervalidasi.
+- **Penanganan 404 & Error:** Halaman `not-found.tsx` global & scoped (`/blog/[slug]`, `/umkm/[slug]`) serta `error.tsx` dan `global-error.tsx`.
+- **SEO Teknis:** Metadata dinamis per halaman, `sitemap.ts`, `robots.ts`, `opengraph-image.tsx`, `manifest.ts`, `icon.tsx`, dan JSON-LD (`WebSite`, `Place`, `TouristAttraction`, `LocalBusiness`, `Article`, `FAQPage`).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Tech Stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`)
+- **Tipografi:** `Fraunces`, `Plus Jakarta Sans`, `IBM Plex Mono` (`next/font/google`)
+- **Animasi & Scroll:** `lenis`, `gsap` (`ScrollTrigger`), `motion` (`motion/react`), dan custom cursor GPU-only
+- **Peta:** `maplibre-gl` (lazy-loaded)
+- **Komponen Aksesibel & Ikon:** `@radix-ui/react-dialog`, `@radix-ui/react-tabs`, `@phosphor-icons/react`
+- **Backend Blog & Auth:** `@supabase/supabase-js` + `@supabase/ssr` (dengan fallback mode demo lokal jika env belum diisi)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Menjalankan Secara Lokal
 
-## Deploy on Vercel
+1. **Instal dependensi:**
+   ```bash
+   pnpm install
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+2. **Siapkan environment variables:**
+   Salin `.env.example` menjadi `.env.local`:
+   ```bash
+   cp .env.example .env.local
+   ```
+   Isi variabel berikut di `.env.local`:
+   ```env
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   NEXT_PUBLIC_BLOG_SOURCE=supabase
+   NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<publishable-atau-anon-key>
+   ```
+   *(Jika ingin mencoba mode demo tanpa Supabase, set `NEXT_PUBLIC_BLOG_SOURCE=local`.)*
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-# lapalaok-landingpage
+3. **Jalankan server development:**
+   ```bash
+   pnpm dev
+   ```
+   Buka `http://localhost:3000`.
+
+4. **Pemeriksaan kualitas & build:**
+   ```bash
+   pnpm lint
+   pnpm build
+   ```
+
+---
+
+## Setup Supabase (Blog & Admin Auth)
+
+1. Jalankan skema SQL pada [supabase/schema.sql](supabase/schema.sql) di SQL Editor Supabase untuk membuat tabel `public.categories` dan `public.posts` beserta kebijakan Row Level Security (RLS).
+2. Buat akun admin melalui **Authentication -> Users -> Add user** di dashboard Supabase untuk login di `/admin/login`.
+
+---
+
+## Deploy ke Vercel
+
+1. Hubungkan repository ini ke project baru di Vercel.
+2. Tambahkan seluruh variabel dari `.env.local` ke **Settings -> Environment Variables** di Vercel (ganti `NEXT_PUBLIC_SITE_URL` dengan domain produksi Anda).
+3. Deploy dari branch `main`.
